@@ -1,0 +1,28 @@
+const multer = require('multer');
+const path = require('path');
+const fileFilter=(req,file,cb)=>{
+    const allowed=['.jpg','.png','.jpeg','.webp'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if(!allowed.includes(ext)){
+        cb(new Error('Only Images Files Are Allowed'),false);
+    }
+    cb(null,true);
+}
+
+const storage = multer.diskStorage({
+    destination:(req,file,cb)=>{
+        cb(null,'uploads');
+},
+filename:(req,file,cb)=>{
+    cb(null,Date.now()+'_'+file.originalname)
+}
+})
+
+const MB =1024*1024;
+const upload = multer({
+    storage,
+    fileFilter,
+    limits:MB*2
+});
+
+module.exports={upload};
