@@ -49,8 +49,7 @@ exports.deleteTestimony = catchAsync(async(req,res,next)=>{
 });
 
 exports.getClientTestimonies = catchAsync(async(req,res,next)=>{
-    //    const {userId} = req.params;
-        // if(!userId) next(new AppError('user not found',400));
+ 
         const testimonies = await Testimony.find({isDeleted:false,isApproved:true});
         res.status(200).json({message:`all testimonies :`,data:testimonies});
 

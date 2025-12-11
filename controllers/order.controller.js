@@ -42,13 +42,13 @@ exports.createOrder = catchAsync(async(req,res,next)=>{
 exports.getClientOrders = catchAsync(async(req,res,next)=>{ 
         const {userId} = req.params;
         if(!userId) next(new AppError('user not found',400));
-        const orders = await Order.find({isDeleted:false,user:userId});
+        const orders = await Order.find({isDeleted:false,user:userId}).populate("items.product");
         res.status(200).json({message:`all Orders`,data:orders});
 
 });
 
 exports.getAllOrders = catchAsync(async(req,res,next)=>{
-     const orders = await Order.find().populate('user items.product','-_id');
+     const orders = await Order.find().populate('user', 'email').populate('items.product','name price');
         res.status(200).json({message:`all Orders for all users `,data:orders});
 });
 

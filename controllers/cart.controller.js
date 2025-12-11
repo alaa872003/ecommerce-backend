@@ -20,7 +20,9 @@ exports.addToCart = catchAsync(async(req,res,next)=>{
         }
         console.log(cart);
         const quantity = item.quantity || 1;
-        const cartItem = cart.items.find(i => i.product == product._id);
+        // const cartItem = cart.items.find(i => i.product == product._id);
+        const cartItem = cart.items.find(i => i.product.toString() === product._id.toString());
+
         if(cartItem){
             cartItem.quantity += quantity;
             cartItem.subTotalPrice = cartItem.quantity * product.price;
@@ -35,7 +37,6 @@ exports.addToCart = catchAsync(async(req,res,next)=>{
             });           
         }
     }
-    // cart.totalPrice = cart.items.reduce((sum, item) => sum + (item.subTotalPrice || 0), 0);
             cart.totalPrice = cart.items.reduce((sum,item)=>sum+=item.subTotalPrice,0);
             console.log(cart.totalPrice);
             
@@ -45,27 +46,23 @@ exports.addToCart = catchAsync(async(req,res,next)=>{
     
 });
 
+
+
 exports.deleteCartItem = catchAsync(async(req,res,next)=>{
     const {userId,productId} = req.body;
-    console.log(productId);    
     if (!userId) return next(new AppError('User ID is required', 400));
-    let cart =await Cart.findOne({user:userId});
-    if (!cart) {
-        return next(new AppError('User ID is required', 400));
-    }
-    console.log("product input :",productId);
-    const items = cart.items.find(i =>i.product != productId);
-    cart.items=items;
-     const cartItem = cart.items.find(i => 
-        i.product == productId);
-    const product = await Product.findById(productId);
-    cart.totalPrice = cart.items.reduce((sum,item)=>sum+=item.subTotalPrice,0);
-    cart.items=cartItem;
+
+    let cart = await Cart.findOne({user:userId});
+    if (!cart) return next(new AppError('Cart not found', 400));
+
+    cart.items = cart.items.filter(i => i.product.toString() !== productId);
+
+    cart.totalPrice = cart.items.reduce((sum, item) => sum + (item.subTotalPrice || 0), 0);
+
     await cart.save();
-    res.status(200).json({message:`deleted ${product.name}`,data:cart});
+    res.status(200).json({ message: 'Item deleted', data: cart });
+});
 
-
-})
 
 exports.increaseQuantity = catchAsync(async(req,res,next)=>{
     const {userId,productId} = req.body;
@@ -125,7 +122,7 @@ exports.clearCart = catchAsync(async(req,res,next)=>{
 exports.getUserCart = catchAsync(async(req,res,next)=>{
     const{userId} = req.params;
         if(userId){
-  const cart = await Cart.findOne({ user: userId }).populate('items.product', 'name price');
+  const cart = await Cart.findOne({ user: userId }).populate('items.product', '_id name price imgURL');
 
         const user = await User.findById(userId);
         res.status(200).json({message:`Cart information for ${user.name}`,data:cart});
